@@ -304,6 +304,14 @@
 #define STATUS_BAR_EXTRAS_WIFI_STRENGTH  1
 #define STATUS_BAR_EXTRAS_WIFI_RSSI      0
 
+// WIFI CONFIGURATION PORTAL
+// When enabled, the device starts a captive portal if it cannot connect with
+// WIFI_SSID / WIFI_PASSWORD, or if those still have the placeholder values
+// from config.cpp. The e-paper shows a QR code for joining the setup network.
+//   0 : Disabled (default). Use only the credentials in config.cpp.
+//   1 : Enabled
+#define WIFI_CONFIG_PORTAL 0
+
 // BATTERY MONITORING
 //   You may choose to power your weather display with or without a battery.
 //   Low power behavior can be controlled in config.cpp.
@@ -337,6 +345,7 @@ extern const uint8_t BME_ADDRESS;
 extern const char *WIFI_SSID;
 extern const char *WIFI_PASSWORD;
 extern const unsigned long WIFI_TIMEOUT;
+extern const unsigned long WIFI_CONFIG_PORTAL_TIMEOUT;
 extern const unsigned HTTP_CLIENT_TCP_TIMEOUT;
 extern const String OWM_APIKEY;
 extern const String OWM_ENDPOINT;
@@ -462,6 +471,9 @@ extern const uint32_t MIN_BATTERY_VOLTAGE;
 #endif
 #if !(defined(DISPLAY_ALERTS))
   #error Invalid configuration. DISPLAY_ALERTS not defined.
+#endif
+#if !(defined(WIFI_CONFIG_PORTAL))
+  #error Invalid configuration. WIFI_CONFIG_PORTAL not defined.
 #endif
 #if !(defined(BATTERY_MONITORING))
   #error Invalid configuration. BATTERY_MONITORING not defined.

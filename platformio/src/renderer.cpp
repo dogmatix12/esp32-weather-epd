@@ -25,6 +25,9 @@
 
 // fonts
 #include FONT_HEADER
+#if WIFI_CONFIG_PORTAL
+  #include "qrcode.h"
+#endif
 
 // icon header files
 #include "icons/icons_16x16.h"
@@ -1764,4 +1767,54 @@ void drawError(const uint8_t *bitmap_196x196,
                              bitmap_196x196, 196, 196, ACCENT_COLOR);
   return;
 } // end drawError
+
+#if WIFI_CONFIG_PORTAL
+void drawWifiSetup(const String &apSsid, const String &apIp,
+                   const String &qrPayload)
+{
+  display.setFont(&FONT_26pt8b);
+  drawString(DISP_WIDTH / 2, 36, "WiFi Setup", CENTER, ACCENT_COLOR);
+
+  const uint8_t version = 3;
+  QRCode qrcode;
+  uint8_t qrcodeData[qrcode_getBufferSize(version)];
+  if (qrcode_initText(&qrcode, qrcodeData, version, ECC_LOW,
+                      qrPayload.c_str()) != 0)
+  {
+    display.setFont(&FONT_16pt8b);
+    drawString(DISP_WIDTH / 2, DISP_HEIGHT / 2, apSsid, CENTER);
+    return;
+  }
+
+  const uint8_t scale = (DISP_HEIGHT >= 480) ? 8 : 6;
+  const int quiet = scale;
+  const int qrPx = qrcode.size * scale;
+  const int box = qrPx + 2 * quiet;
+  const int qrX = 40;
+  const int qrY = (DISP_HEIGHT - box) / 2 + 10;
+
+  display.drawRect(qrX, qrY, box, box, GxEPD_BLACK);
+  for (uint8_t y = 0; y < qrcode.size; y++)
+  {
+    for (uint8_t x = 0; x < qrcode.size; x++)
+    {
+      if (qrcode_getModule(&qrcode, x, y))
+      {
+        display.fillRect(qrX + quiet + x * scale,
+                         qrY + quiet + y * scale,
+                         scale, scale, GxEPD_BLACK);
+      }
+    }
+  }
+
+  const int textX = qrX + box + 36;
+  display.setFont(&FONT_16pt8b);
+  drawString(textX, qrY + 40, "Scan to join", LEFT);
+  drawString(textX, qrY + 80, apSsid, LEFT, ACCENT_COLOR);
+  display.setFont(&FONT_12pt8b);
+  drawString(textX, qrY + 130, "Then open", LEFT);
+  drawString(textX, qrY + 160, "http://" + apIp, LEFT);
+  return;
+} // end drawWifiSetup
+#endif
 

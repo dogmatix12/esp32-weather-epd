@@ -42,6 +42,9 @@
 #ifndef USE_HTTP
   #include <WiFiClientSecure.h>
 #endif
+#if WIFI_CONFIG_PORTAL
+  #include <WiFiManager.h>
+#endif
 
 #ifdef USE_HTTP
   static const uint16_t OWM_PORT = 80;
@@ -49,17 +52,17 @@
   static const uint16_t OWM_PORT = 443;
 #endif
 
-/* Power-on and connect WiFi.
- * Takes int parameter to store WiFi RSSI, or “Received Signal Strength
- * Indicator"
+/* Connect to a specific access point.
+ * Takes SSID, password, and int parameter to store WiFi RSSI.
  *
  * Returns WiFi status.
  */
-wl_status_t startWiFi(int &wifiRSSI)
+static wl_status_t connectWiFiSta(const char *ssid, const char *password,
+                                  int &wifiRSSI)
 {
   WiFi.mode(WIFI_STA);
-  Serial.printf("%s '%s'", TXT_CONNECTING_TO, WIFI_SSID);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  Serial.printf("%s '%s'", TXT_CONNECTING_TO, ssid);
+  WiFi.begin(ssid, password);
 
   // timeout if WiFi does not connect in WIFI_TIMEOUT ms from now
   unsigned long timeout = millis() + WIFI_TIMEOUT;
@@ -81,9 +84,65 @@ wl_status_t startWiFi(int &wifiRSSI)
   }
   else
   {
-    Serial.printf("%s '%s'\n", TXT_COULD_NOT_CONNECT_TO, WIFI_SSID);
+    Serial.printf("%s '%s'\n", TXT_COULD_NOT_CONNECT_TO, ssid);
   }
   return connection_status;
+} // connectWiFiSta
+
+#if WIFI_CONFIG_PORTAL
+static bool wifiSsidConfigured()
+{
+  return WIFI_SSID[0] != '\0' && strcmp(WIFI_SSID, "ssid") != 0;
+}
+
+static void onWifiConfigPortal(WiFiManager *wm)
+{
+  const String apSsid = wm->getConfigPortalSSID();
+  String apIp = WiFi.softAPIP().toString();
+  if (apIp == "0.0.0.0")
+  {
+    apIp = "192.168.4.1";
+  }
+  const String qr = "WIFI:T:nopass;S:" + apSsid + ";;";
+  Serial.println("WiFi config portal SSID: " + apSsid);
+  initDisplay();
+  do
+  {
+    drawWifiSetup(apSsid, apIp, qr);
+  } while (display.nextPage());
+  powerOffDisplay();
+}
+#endif
+
+/* Power-on and connect WiFi.
+ * Takes int parameter to store WiFi RSSI, or “Received Signal Strength
+ * Indicator"
+ *
+ * Returns WiFi status.
+ */
+wl_status_t startWiFi(int &wifiRSSI)
+{
+#if WIFI_CONFIG_PORTAL
+  if (wifiSsidConfigured())
+  {
+    return connectWiFiSta(WIFI_SSID, WIFI_PASSWORD, wifiRSSI);
+  }
+
+  WiFiManager wm;
+  wm.setConfigPortalTimeout(WIFI_CONFIG_PORTAL_TIMEOUT);
+  wm.setConnectTimeout(WIFI_TIMEOUT / 1000);
+  wm.setConnectRetries(3);
+  wm.setAPCallback(onWifiConfigPortal);
+  if (wm.autoConnect("ESP32-Weather"))
+  {
+    wifiRSSI = WiFi.RSSI();
+    Serial.println("IP: " + WiFi.localIP().toString());
+    return WL_CONNECTED;
+  }
+  return WL_CONNECT_FAILED;
+#else
+  return connectWiFiSta(WIFI_SSID, WIFI_PASSWORD, wifiRSSI);
+#endif
 } // startWiFi
 
 /* Disconnect and power-off WiFi.
@@ -143,11 +202,7 @@ bool waitForSNTPSync(tm *timeInfo)
  *
  * Returns the HTTP Status Code.
  */
-#ifdef USE_HTTP
-  int getOWMonecall(WiFiClient &client, owm_resp_onecall_t &r)
-#else
-  int getOWMonecall(WiFiClientSecure &client, owm_resp_onecall_t &r)
-#endif
+int getOWMonecall(WiFiClientImpl &client, owm_resp_onecall_t &r)
 {
   int attempts = 0;
   bool rxSuccess = false;
@@ -209,11 +264,7 @@ bool waitForSNTPSync(tm *timeInfo)
  *
  * Returns the HTTP Status Code.
  */
-#ifdef USE_HTTP
-  int getOWMairpollution(WiFiClient &client, owm_resp_air_pollution_t &r)
-#else
-  int getOWMairpollution(WiFiClientSecure &client, owm_resp_air_pollution_t &r)
-#endif
+int getOWMairpollution(WiFiClientImpl &client, owm_resp_air_pollution_t &r)
 {
   int attempts = 0;
   bool rxSuccess = false;

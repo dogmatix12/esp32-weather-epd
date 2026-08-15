@@ -47,6 +47,7 @@ const uint8_t BME_ADDRESS = 0x76; // 0x76 if SDO -> GND; 0x77 if SDO -> VCC
 const char *WIFI_SSID     = "ssid";
 const char *WIFI_PASSWORD = "password";
 const unsigned long WIFI_TIMEOUT = 10000; // ms, WiFi connection timeout.
+const unsigned long WIFI_CONFIG_PORTAL_TIMEOUT = 180; // s, portal idle timeout.
 
 // HTTP
 // The following errors are likely the result of insuffient http client tcp 

@@ -23,21 +23,18 @@
 #include "config.h"
 #ifdef USE_HTTP
   #include <WiFiClient.h>
+  #define WiFiClientImpl WiFiClient
 #else
   #include <WiFiClientSecure.h>
+  #define WiFiClientImpl WiFiClientSecure
 #endif
 
 wl_status_t startWiFi(int &wifiRSSI);
 void killWiFi();
 bool waitForSNTPSync(tm *timeInfo);
 bool printLocalTime(tm *timeInfo);
-#ifdef USE_HTTP
-  int getOWMonecall(WiFiClient &client, owm_resp_onecall_t &r);
-  int getOWMairpollution(WiFiClient &client, owm_resp_air_pollution_t &r);
-#else
-  int getOWMonecall(WiFiClientSecure &client, owm_resp_onecall_t &r);
-  int getOWMairpollution(WiFiClientSecure &client, owm_resp_air_pollution_t &r);
-#endif
+int getOWMonecall(WiFiClientImpl &client, owm_resp_onecall_t &r);
+int getOWMairpollution(WiFiClientImpl &client, owm_resp_air_pollution_t &r);
 
 
 #endif

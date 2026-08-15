@@ -91,6 +91,10 @@ void drawStatusBar(const String &statusStr, const String &refreshTimeStr,
                    int rssi, uint32_t batVoltage);
 void drawError(const uint8_t *bitmap_196x196,
                const String &errMsgLn1, const String &errMsgLn2="");
+#if WIFI_CONFIG_PORTAL
+void drawWifiSetup(const String &apSsid, const String &apIp,
+                   const String &qrPayload);
+#endif
 void drawCurrentSunrise(const owm_current_t &current);
 void drawCurrentSunset(const owm_current_t &current);
 void drawCurrentInTemp(float inTemp);

@@ -152,6 +152,9 @@ const char *TXT_LOW_BATTERY = "Slaba baterie";
 const char *TXT_NETWORK_NOT_AVAILABLE = "Sit neni dostupna";
 const char *TXT_TIME_SYNCHRONIZATION_FAILED = "Synchronizace casu selhala";
 const char *TXT_WIFI_CONNECTION_FAILED = "Pripojeni k WiFi selhalo";
+const char *TXT_WIFI_SETUP         = "Nastaveni WiFi";
+const char *TXT_WIFI_SCAN_TO_JOIN  = "Pripoj se na";
+const char *TXT_WIFI_THEN_OPEN     = "Pak otevri";
 // First Word Capitalized
 const char *TXT_ATTEMPTING_HTTP_REQ = "Attempting HTTP request";
 const char *TXT_AWAKE_FOR = "Awake for";
