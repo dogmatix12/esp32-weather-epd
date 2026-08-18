@@ -94,6 +94,49 @@ const char *TXT_INDOOR_TEMPERATURE = "Temperatur";
 const char *TXT_INDOOR_HUMIDITY    = "Feuchtigkeit";
 const char *TXT_DEWPOINT           = "Taupunkt";
 
+const char *TXT_COND_THUNDERSTORM  = "Gewitter";
+const char *TXT_COND_DRIZZLE       = "Nieselregen";
+const char *TXT_COND_RAIN          = "Regen";
+const char *TXT_COND_SHOWERS       = "Schauer";
+const char *TXT_COND_SLEET         = "Schneeregen";
+const char *TXT_COND_SNOW          = "Schnee";
+const char *TXT_COND_FOG           = "Nebel";
+const char *TXT_COND_CLEAR         = "Klar";
+const char *TXT_COND_PARTLY_CLOUDY = "Leicht bewoelkt";
+const char *TXT_COND_CLOUDY        = "Bewoelkt";
+const char *TXT_COND_OVERCAST      = "Bedeckt";
+
+const char *TXT_ALERT_SMOG           = "Smog";
+const char *TXT_ALERT_SMOKE          = "Smoke";
+const char *TXT_ALERT_FOG            = "Fog";
+const char *TXT_ALERT_METEOR         = "Meteor";
+const char *TXT_ALERT_NUCLEAR        = "Radiation";
+const char *TXT_ALERT_BIOHAZARD      = "Biohazard";
+const char *TXT_ALERT_EARTHQUAKE     = "Earthquake";
+const char *TXT_ALERT_FIRE           = "Fire Danger";
+const char *TXT_ALERT_HEAT           = "Heat";
+const char *TXT_ALERT_WINTER         = "Winter Weather";
+const char *TXT_ALERT_TSUNAMI        = "Tsunami";
+const char *TXT_ALERT_LIGHTNING      = "Thunderstorm";
+const char *TXT_ALERT_SANDSTORM      = "Sandstorm";
+const char *TXT_ALERT_FLOOD          = "Flood";
+const char *TXT_ALERT_VOLCANO        = "Volcano";
+const char *TXT_ALERT_AIR_QUALITY    = "Air Quality";
+const char *TXT_ALERT_TORNADO        = "Tornado";
+const char *TXT_ALERT_SMALL_CRAFT    = "Small Craft Advisory";
+const char *TXT_ALERT_GALE           = "Gale Warning";
+const char *TXT_ALERT_STORM          = "Storm Warning";
+const char *TXT_ALERT_HURRICANE_WIND = "Hurricane Force Wind";
+const char *TXT_ALERT_HURRICANE      = "Hurricane";
+const char *TXT_ALERT_DUST           = "Dust";
+const char *TXT_ALERT_STRONG_WIND    = "Strong Wind";
+const char *TXT_ALERT_UNKNOWN        = "Weather Alert";
+
+const char *TXT_ALERT_LEVEL_MINOR    = "Minor";
+const char *TXT_ALERT_LEVEL_MODERATE = "Moderate";
+const char *TXT_ALERT_LEVEL_SEVERE   = "Severe";
+const char *TXT_ALERT_LEVEL_EXTREME  = "Extreme";
+
 // MOON PHASE
 const char *TXT_MOONPHASE       = "Mondphase";
 const char *TXT_NEW_MOON        = "Neumond";

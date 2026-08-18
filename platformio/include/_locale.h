@@ -58,6 +58,50 @@ extern const char *TXT_INDOOR_TEMPERATURE;
 extern const char *TXT_INDOOR_HUMIDITY;
 extern const char *TXT_DEWPOINT;
 
+// WEATHER CONDITION (from OWM weather id; not the API description string)
+extern const char *TXT_COND_THUNDERSTORM;
+extern const char *TXT_COND_DRIZZLE;
+extern const char *TXT_COND_RAIN;
+extern const char *TXT_COND_SHOWERS;
+extern const char *TXT_COND_SLEET;
+extern const char *TXT_COND_SNOW;
+extern const char *TXT_COND_FOG;
+extern const char *TXT_COND_CLEAR;
+extern const char *TXT_COND_PARTLY_CLOUDY;
+extern const char *TXT_COND_CLOUDY;
+extern const char *TXT_COND_OVERCAST;
+
+// ALERT TITLES (OWM event stays English; we map tags/keywords to these)
+extern const char *TXT_ALERT_SMOG;
+extern const char *TXT_ALERT_SMOKE;
+extern const char *TXT_ALERT_FOG;
+extern const char *TXT_ALERT_METEOR;
+extern const char *TXT_ALERT_NUCLEAR;
+extern const char *TXT_ALERT_BIOHAZARD;
+extern const char *TXT_ALERT_EARTHQUAKE;
+extern const char *TXT_ALERT_FIRE;
+extern const char *TXT_ALERT_HEAT;
+extern const char *TXT_ALERT_WINTER;
+extern const char *TXT_ALERT_TSUNAMI;
+extern const char *TXT_ALERT_LIGHTNING;
+extern const char *TXT_ALERT_SANDSTORM;
+extern const char *TXT_ALERT_FLOOD;
+extern const char *TXT_ALERT_VOLCANO;
+extern const char *TXT_ALERT_AIR_QUALITY;
+extern const char *TXT_ALERT_TORNADO;
+extern const char *TXT_ALERT_SMALL_CRAFT;
+extern const char *TXT_ALERT_GALE;
+extern const char *TXT_ALERT_STORM;
+extern const char *TXT_ALERT_HURRICANE_WIND;
+extern const char *TXT_ALERT_HURRICANE;
+extern const char *TXT_ALERT_DUST;
+extern const char *TXT_ALERT_STRONG_WIND;
+extern const char *TXT_ALERT_UNKNOWN;
+extern const char *TXT_ALERT_LEVEL_MINOR;
+extern const char *TXT_ALERT_LEVEL_MODERATE;
+extern const char *TXT_ALERT_LEVEL_SEVERE;
+extern const char *TXT_ALERT_LEVEL_EXTREME;
+
 // MOON PHASE
 extern const char *TXT_MOONPHASE;
 extern const char *TXT_NEW_MOON;

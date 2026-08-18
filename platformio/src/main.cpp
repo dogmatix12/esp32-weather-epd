@@ -347,7 +347,13 @@ void setup()
   do
   {
     drawCurrentConditions(owm_onecall.current, owm_onecall.daily[0],
-                          owm_air_pollution, inTemp, inHumidity);
+                          owm_air_pollution, inTemp, inHumidity,
+#if DISPLAY_ALERTS
+                          owm_onecall.alerts.empty()
+#else
+                          true
+#endif
+    );
     drawOutlookGraph(owm_onecall.hourly, owm_onecall.daily, timeInfo);
     drawForecast(owm_onecall.daily, timeInfo);
     drawLocationDate(CITY_STRING, dateStr);

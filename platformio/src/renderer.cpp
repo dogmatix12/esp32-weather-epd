@@ -930,13 +930,26 @@ void drawCurrentDewpoint(const owm_current_t &current)
 void drawCurrentConditions(const owm_current_t &current,
                            const owm_daily_t &today,
                            const owm_resp_air_pollution_t &owm_air_pollution,
-                           float inTemp, float inHumidity)
+                           float inTemp, float inHumidity,
+                           bool showConditionLabel)
 {
   String dataStr, unitStr;
   // current weather icon
   display.drawInvertedBitmap(0, 0,
                              getCurrentConditionsBitmap196(current, today),
                              196, 196, GxEPD_BLACK);
+
+  if (showConditionLabel)
+  {
+    display.setFont(&FONT_12pt8b);
+#ifndef DISP_BW_V1
+    drawString(196 + 164 / 2, 48, getWeatherConditionText(current.weather.id),
+               CENTER);
+#elif defined(DISP_BW_V1)
+    drawString(156 + 164 / 2, 48, getWeatherConditionText(current.weather.id),
+               CENTER);
+#endif
+  }
 
   // current temp
 #ifdef UNITS_TEMP_KELVIN
@@ -1218,25 +1231,24 @@ void drawForecast(const owm_daily_t *daily, tm timeInfo)
     owm_alerts_t &cur_alert = alerts[alert_indices[0]];
     display.drawInvertedBitmap(196, 8, getAlertBitmap48(cur_alert), 48, 48,
                                ACCENT_COLOR);
-    // must be called after getAlertBitmap
-    toTitleCase(cur_alert.event);
+    const String alertTitle = getAlertTitle(cur_alert);
 
     display.setFont(&FONT_14pt8b);
-    if (getStringWidth(cur_alert.event) <= max_w)
-    { // Fits on a single line, draw along bottom
-      drawString(196 + 48 + 4, 24 + 8 - 12 + 20 + 1, cur_alert.event, LEFT);
+    if (getStringWidth(alertTitle) <= max_w)
+    {
+      drawString(196 + 48 + 4, 24 + 8 - 12 + 20 + 1, alertTitle, LEFT);
     }
     else
-    { // use smaller font
+    {
       display.setFont(&FONT_12pt8b);
-      if (getStringWidth(cur_alert.event) <= max_w)
-      { // Fits on a single line with smaller font, draw along bottom
-        drawString(196 + 48 + 4, 24 + 8 - 12 + 17 + 1, cur_alert.event, LEFT);
+      if (getStringWidth(alertTitle) <= max_w)
+      {
+        drawString(196 + 48 + 4, 24 + 8 - 12 + 17 + 1, alertTitle, LEFT);
       }
       else
-      { // Does not fit on a single line, draw higher to allow room for 2nd line
+      {
         drawMultiLnString(196 + 48 + 4, 24 + 8 - 12 + 17 - 11,
-                          cur_alert.event, LEFT, max_w, 2, 23);
+                          alertTitle, LEFT, max_w, 2, 23);
       }
     }
   } // end 1 alert
@@ -1252,11 +1264,8 @@ void drawForecast(const owm_daily_t *daily, tm timeInfo)
 
       display.drawInvertedBitmap(196, (i * 32), getAlertBitmap32(cur_alert),
                                  32, 32, ACCENT_COLOR);
-      // must be called after getAlertBitmap
-      toTitleCase(cur_alert.event);
-
       drawMultiLnString(196 + 32 + 3, 5 + 17 + (i * 32),
-                        cur_alert.event, LEFT, max_w, 1, 0);
+                        getAlertTitle(cur_alert), LEFT, max_w, 1, 0);
     } // end for-loop
   } // end 2 alerts
 

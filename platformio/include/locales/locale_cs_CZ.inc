@@ -93,6 +93,49 @@ const char *TXT_INDOOR_TEMPERATURE = "Teplota";
 const char *TXT_INDOOR_HUMIDITY    = "Vlhkost";
 const char *TXT_DEWPOINT           = "Rosny bod";
 
+const char *TXT_COND_THUNDERSTORM  = "Bourka";
+const char *TXT_COND_DRIZZLE       = "Mrholeni";
+const char *TXT_COND_RAIN          = "Dest";
+const char *TXT_COND_SHOWERS       = "Prehanky";
+const char *TXT_COND_SLEET         = "Dest se snehem";
+const char *TXT_COND_SNOW          = "Snih";
+const char *TXT_COND_FOG           = "Mlha";
+const char *TXT_COND_CLEAR         = "Jasno";
+const char *TXT_COND_PARTLY_CLOUDY = "Skoro jasno";
+const char *TXT_COND_CLOUDY        = "Oblacno";
+const char *TXT_COND_OVERCAST      = "Zatazeno";
+
+const char *TXT_ALERT_SMOG           = "Smog";
+const char *TXT_ALERT_SMOKE          = "Kour";
+const char *TXT_ALERT_FOG            = "Mlha";
+const char *TXT_ALERT_METEOR         = "Meteor";
+const char *TXT_ALERT_NUCLEAR        = "Radiace";
+const char *TXT_ALERT_BIOHAZARD      = "Biologicke nebezpeci";
+const char *TXT_ALERT_EARTHQUAKE     = "Zemetreseni";
+const char *TXT_ALERT_FIRE           = "Nebezpeci pozaru";
+const char *TXT_ALERT_HEAT           = "Vedro";
+const char *TXT_ALERT_WINTER         = "Zimni pocasi";
+const char *TXT_ALERT_TSUNAMI        = "Tsunami";
+const char *TXT_ALERT_LIGHTNING      = "Bourka";
+const char *TXT_ALERT_SANDSTORM      = "Pisecna boure";
+const char *TXT_ALERT_FLOOD          = "Povoden";
+const char *TXT_ALERT_VOLCANO        = "Sopka";
+const char *TXT_ALERT_AIR_QUALITY    = "Kvalita vzduchu";
+const char *TXT_ALERT_TORNADO        = "Tornado";
+const char *TXT_ALERT_SMALL_CRAFT    = "Vitr na vode";
+const char *TXT_ALERT_GALE           = "Vichrice";
+const char *TXT_ALERT_STORM          = "Boure";
+const char *TXT_ALERT_HURRICANE_WIND = "Orkanovy vitr";
+const char *TXT_ALERT_HURRICANE      = "Hurikan";
+const char *TXT_ALERT_DUST           = "Prach";
+const char *TXT_ALERT_STRONG_WIND    = "Silny vitr";
+const char *TXT_ALERT_UNKNOWN        = "Vystraha";
+
+const char *TXT_ALERT_LEVEL_MINOR    = "Nizke";
+const char *TXT_ALERT_LEVEL_MODERATE = "Stredni";
+const char *TXT_ALERT_LEVEL_SEVERE   = "Vysoke";
+const char *TXT_ALERT_LEVEL_EXTREME  = "Extremni";
+
 // MOON PHASE
 const char *TXT_MOONPHASE       = "Faze mesice";
 const char *TXT_NEW_MOON        = "Nov";

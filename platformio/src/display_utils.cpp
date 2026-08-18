@@ -668,6 +668,27 @@ const uint8_t *getCurrentConditionsBitmap196(const owm_current_t &current,
   return getConditionsBitmap<196>(id, day, moon, cloudy, windy);
 } // end getCurrentConditionsBitmap196
 
+/* Localized short label for an OpenWeatherMap weather id.
+ * The API `description` string is not used: with lang=cz it contains glyphs
+ * outside the bundled ISO-8859-1 fonts, and `weather.main` is always English.
+ */
+const char *getWeatherConditionText(int weather_id)
+{
+  if (weather_id >= 200 && weather_id < 300) { return TXT_COND_THUNDERSTORM; }
+  if (weather_id >= 300 && weather_id < 400) { return TXT_COND_DRIZZLE; }
+  if (weather_id == 511)                     { return TXT_COND_SLEET; }
+  if (weather_id >= 520 && weather_id < 540) { return TXT_COND_SHOWERS; }
+  if (weather_id >= 500 && weather_id < 600) { return TXT_COND_RAIN; }
+  if (weather_id >= 611 && weather_id <= 616) { return TXT_COND_SLEET; }
+  if (weather_id >= 600 && weather_id < 700) { return TXT_COND_SNOW; }
+  if (weather_id >= 700 && weather_id < 800) { return TXT_COND_FOG; }
+  if (weather_id == 800)                     { return TXT_COND_CLEAR; }
+  if (weather_id == 801)                     { return TXT_COND_PARTLY_CLOUDY; }
+  if (weather_id == 802 || weather_id == 803) { return TXT_COND_CLOUDY; }
+  if (weather_id == 804)                     { return TXT_COND_OVERCAST; }
+  return TXT_COND_CLOUDY;
+} // end getWeatherConditionText
+
 /* Returns a 32x32 bitmap for a given alert.
  *
  * The purpose of this function is to return a relevant bitmap for an alert.
@@ -882,6 +903,66 @@ enum alert_category getAlertCategory(const owm_alerts_t &alert)
   }
   return alert_category::NOT_FOUND;
 } // end getAlertCategory
+
+static const char *alertHazardText(const owm_alerts_t &alert)
+{
+  switch (getAlertCategory(alert))
+  {
+  case SMOG:                 return TXT_ALERT_SMOG;
+  case SMOKE:                return TXT_ALERT_SMOKE;
+  case FOG:                  return TXT_ALERT_FOG;
+  case METEOR:               return TXT_ALERT_METEOR;
+  case NUCLEAR:              return TXT_ALERT_NUCLEAR;
+  case BIOHAZARD:            return TXT_ALERT_BIOHAZARD;
+  case EARTHQUAKE:           return TXT_ALERT_EARTHQUAKE;
+  case FIRE:                 return TXT_ALERT_FIRE;
+  case HEAT:                 return TXT_ALERT_HEAT;
+  case WINTER:               return TXT_ALERT_WINTER;
+  case TSUNAMI:              return TXT_ALERT_TSUNAMI;
+  case LIGHTNING:            return TXT_ALERT_LIGHTNING;
+  case SANDSTORM:            return TXT_ALERT_SANDSTORM;
+  case FLOOD:                return TXT_ALERT_FLOOD;
+  case VOLCANO:              return TXT_ALERT_VOLCANO;
+  case AIR_QUALITY:          return TXT_ALERT_AIR_QUALITY;
+  case TORNADO:              return TXT_ALERT_TORNADO;
+  case SMALL_CRAFT_ADVISORY: return TXT_ALERT_SMALL_CRAFT;
+  case GALE_WARNING:         return TXT_ALERT_GALE;
+  case STORM_WARNING:        return TXT_ALERT_STORM;
+  case HURRICANE_WARNING:    return TXT_ALERT_HURRICANE_WIND;
+  case HURRICANE:            return TXT_ALERT_HURRICANE;
+  case DUST:                 return TXT_ALERT_DUST;
+  case STRONG_WIND:          return TXT_ALERT_STRONG_WIND;
+  default:                   return TXT_ALERT_UNKNOWN;
+  }
+}
+
+String getAlertTitle(const owm_alerts_t &alert)
+{
+  String hazard = alertHazardText(alert);
+  const char *level = nullptr;
+  if (alert.event.indexOf("extreme") >= 0)
+  {
+    level = TXT_ALERT_LEVEL_EXTREME;
+  }
+  else if (alert.event.indexOf("severe") >= 0)
+  {
+    level = TXT_ALERT_LEVEL_SEVERE;
+  }
+  else if (alert.event.indexOf("moderate") >= 0)
+  {
+    level = TXT_ALERT_LEVEL_MODERATE;
+  }
+  else if (alert.event.indexOf("minor") >= 0)
+  {
+    level = TXT_ALERT_LEVEL_MINOR;
+  }
+  if (!level || hazard.isEmpty())
+  {
+    return hazard;
+  }
+  hazard.setCharAt(0, toLowerCase(hazard.charAt(0)));
+  return String(level) + " " + hazard;
+}
 
 #ifdef WIND_ICONS_CARDINAL
 static const unsigned char *wind_direction_icon_arr[] = {
