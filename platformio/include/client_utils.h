@@ -29,6 +29,10 @@
   #define WiFiClientImpl WiFiClientSecure
 #endif
 
+void loadStationLocation();
+const String &stationCity();
+const String &stationLat();
+const String &stationLon();
 wl_status_t startWiFi(int &wifiRSSI);
 void killWiFi();
 bool waitForSNTPSync(tm *timeInfo);

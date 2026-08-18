@@ -1773,7 +1773,7 @@ void drawWifiSetup(const String &apSsid, const String &apIp,
                    const String &qrPayload)
 {
   display.setFont(&FONT_26pt8b);
-  drawString(DISP_WIDTH / 2, 36, "WiFi Setup", CENTER, ACCENT_COLOR);
+  drawString(DISP_WIDTH / 2, 36, TXT_WIFI_SETUP, CENTER, ACCENT_COLOR);
 
   const uint8_t version = 3;
   QRCode qrcode;
@@ -1809,10 +1809,10 @@ void drawWifiSetup(const String &apSsid, const String &apIp,
 
   const int textX = qrX + box + 36;
   display.setFont(&FONT_16pt8b);
-  drawString(textX, qrY + 40, "Scan to join", LEFT);
+  drawString(textX, qrY + 40, TXT_WIFI_SCAN_TO_JOIN, LEFT);
   drawString(textX, qrY + 80, apSsid, LEFT, ACCENT_COLOR);
   display.setFont(&FONT_12pt8b);
-  drawString(textX, qrY + 130, "Then open", LEFT);
+  drawString(textX, qrY + 130, TXT_WIFI_THEN_OPEN, LEFT);
   drawString(textX, qrY + 160, "http://" + apIp, LEFT);
   return;
 } // end drawWifiSetup

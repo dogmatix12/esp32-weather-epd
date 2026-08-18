@@ -153,6 +153,9 @@ const char *TXT_LOW_BATTERY = "Bateria Baixa";
 const char *TXT_NETWORK_NOT_AVAILABLE = "Rede N\343o Dispon\355vel";
 const char *TXT_TIME_SYNCHRONIZATION_FAILED = "Falha na Sincroniza\347\343o do Tempo";
 const char *TXT_WIFI_CONNECTION_FAILED = "Falha na Conex\343o WiFi";
+const char *TXT_WIFI_SETUP         = "WiFi Setup";
+const char *TXT_WIFI_SCAN_TO_JOIN  = "Scan to join";
+const char *TXT_WIFI_THEN_OPEN     = "Then open";
 // First Word Capitalized
 const char *TXT_ATTEMPTING_HTTP_REQ = "Tentando Requisi\347\343o HTTP";
 const char *TXT_AWAKE_FOR = "Acordado por";

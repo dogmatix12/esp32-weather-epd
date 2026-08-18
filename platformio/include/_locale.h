@@ -117,6 +117,9 @@ extern const char *TXT_LOW_BATTERY;
 extern const char *TXT_NETWORK_NOT_AVAILABLE;
 extern const char *TXT_TIME_SYNCHRONIZATION_FAILED;
 extern const char *TXT_WIFI_CONNECTION_FAILED;
+extern const char *TXT_WIFI_SETUP;
+extern const char *TXT_WIFI_SCAN_TO_JOIN;
+extern const char *TXT_WIFI_THEN_OPEN;
 // First Word Capitalized
 extern const char *TXT_ATTEMPTING_HTTP_REQ;
 extern const char *TXT_AWAKE_FOR;

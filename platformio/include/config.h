@@ -305,12 +305,14 @@
 #define STATUS_BAR_EXTRAS_WIFI_RSSI      0
 
 // WIFI CONFIGURATION PORTAL
-// When enabled, the device starts a captive portal if it cannot connect with
-// WIFI_SSID / WIFI_PASSWORD, or if those still have the placeholder values
-// from config.cpp. The e-paper shows a QR code for joining the setup network.
+// Tries WIFI_SSID / WIFI_PASSWORD first (when set). On failure, or when those
+// are still placeholders, starts a WiFiManager captive portal and shows a QR
+// code on the e-paper. Credentials and optional city/lat/lon are stored in NVS.
 //   0 : Disabled (default). Use only the credentials in config.cpp.
 //   1 : Enabled
 #define WIFI_CONFIG_PORTAL 0
+// Skip STA and open the captive portal (QR on e-paper). Turn off after testing.
+#define FORCE_WIFI_CONFIG_PORTAL 0
 
 // BATTERY MONITORING
 //   You may choose to power your weather display with or without a battery.

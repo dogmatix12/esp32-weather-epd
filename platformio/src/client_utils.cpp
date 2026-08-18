@@ -23,9 +23,11 @@
 #include <Arduino.h>
 #include <esp_sntp.h>
 #include <HTTPClient.h>
+#include <Preferences.h>
 #include <SPI.h>
 #include <time.h>
 #include <WiFi.h>
+#include <cstdlib>
 
 // additional libraries
 #include <Adafruit_BusIO_Register.h>
@@ -52,6 +54,79 @@
   static const uint16_t OWM_PORT = 443;
 #endif
 
+static String g_city = CITY_STRING;
+static String g_lat = LAT;
+static String g_lon = LON;
+
+void loadStationLocation()
+{
+  Preferences prefs;
+  prefs.begin(NVS_NAMESPACE, true);
+  const String city = prefs.getString("city", CITY_STRING);
+  const String lat = prefs.getString("lat", LAT);
+  const String lon = prefs.getString("lon", LON);
+  prefs.end();
+  if (city.length() > 0)
+  {
+    g_city = city;
+  }
+  if (lat.length() > 0)
+  {
+    g_lat = lat;
+  }
+  if (lon.length() > 0)
+  {
+    g_lon = lon;
+  }
+}
+
+const String &stationCity() { return g_city; }
+const String &stationLat() { return g_lat; }
+const String &stationLon() { return g_lon; }
+
+#if WIFI_CONFIG_PORTAL
+static bool validCoord(const char *s, float minv, float maxv)
+{
+  if (s == nullptr || s[0] == '\0')
+  {
+    return false;
+  }
+  char *end = nullptr;
+  const float v = strtof(s, &end);
+  return end != s && *end == '\0' && v >= minv && v <= maxv;
+}
+
+static void saveStationLocation(const char *city, const char *lat,
+                                const char *lon)
+{
+  if (city == nullptr || city[0] == '\0' || !validCoord(lat, -90.f, 90.f)
+      || !validCoord(lon, -180.f, 180.f))
+  {
+    Serial.println("Ignoring invalid location from portal");
+    return;
+  }
+  g_city = city;
+  g_lat = lat;
+  g_lon = lon;
+  Preferences prefs;
+  prefs.begin(NVS_NAMESPACE, false);
+  prefs.putString("city", g_city);
+  prefs.putString("lat", g_lat);
+  prefs.putString("lon", g_lon);
+  prefs.end();
+  Serial.println("Location: " + g_city + " (" + g_lat + ", " + g_lon + ")");
+}
+
+static String setupApName()
+{
+  String hostname = "EINK_";
+  hostname += WiFi.macAddress();
+  hostname.remove(6, 9);
+  hostname.replace(":", "");
+  return hostname;
+}
+#endif
+
 /* Connect to a specific access point.
  * Takes SSID, password, and int parameter to store WiFi RSSI.
  *
@@ -60,31 +135,38 @@
 static wl_status_t connectWiFiSta(const char *ssid, const char *password,
                                   int &wifiRSSI)
 {
+  WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
-  Serial.printf("%s '%s'", TXT_CONNECTING_TO, ssid);
-  WiFi.begin(ssid, password);
+  delay(100);
 
-  // timeout if WiFi does not connect in WIFI_TIMEOUT ms from now
-  unsigned long timeout = millis() + WIFI_TIMEOUT;
-  wl_status_t connection_status = WiFi.status();
-
-  while ((connection_status != WL_CONNECTED) && (millis() < timeout))
+  wl_status_t connection_status = WL_DISCONNECTED;
+  for (int attempt = 1; attempt <= 3; ++attempt)
   {
-    Serial.print(".");
-    delay(50);
+    Serial.printf("%s '%s' (%d/3)", TXT_CONNECTING_TO, ssid, attempt);
+    WiFi.disconnect(false, false);
+    delay(100);
+    WiFi.begin(ssid, password);
+
+    unsigned long timeout = millis() + WIFI_TIMEOUT;
     connection_status = WiFi.status();
+    while ((connection_status != WL_CONNECTED) && (millis() < timeout))
+    {
+      Serial.print(".");
+      delay(50);
+      connection_status = WiFi.status();
+    }
+    Serial.println();
+    if (connection_status == WL_CONNECTED)
+    {
+      break;
+    }
+    Serial.printf("%s '%s'\n", TXT_COULD_NOT_CONNECT_TO, ssid);
   }
-  Serial.println();
 
   if (connection_status == WL_CONNECTED)
   {
-    wifiRSSI = WiFi.RSSI(); // get WiFi signal strength now, because the WiFi
-                            // will be turned off to save power!
+    wifiRSSI = WiFi.RSSI();
     Serial.println("IP: " + WiFi.localIP().toString());
-  }
-  else
-  {
-    Serial.printf("%s '%s'\n", TXT_COULD_NOT_CONNECT_TO, ssid);
   }
   return connection_status;
 } // connectWiFiSta
@@ -123,17 +205,46 @@ static void onWifiConfigPortal(WiFiManager *wm)
 wl_status_t startWiFi(int &wifiRSSI)
 {
 #if WIFI_CONFIG_PORTAL
-  if (wifiSsidConfigured())
-  {
-    return connectWiFiSta(WIFI_SSID, WIFI_PASSWORD, wifiRSSI);
-  }
+  loadStationLocation();
+  static char cityBuf[33];
+  static char latBuf[17];
+  static char lonBuf[17];
+  strncpy(cityBuf, g_city.c_str(), sizeof(cityBuf) - 1);
+  strncpy(latBuf, g_lat.c_str(), sizeof(latBuf) - 1);
+  strncpy(lonBuf, g_lon.c_str(), sizeof(lonBuf) - 1);
+  cityBuf[sizeof(cityBuf) - 1] = '\0';
+  latBuf[sizeof(latBuf) - 1] = '\0';
+  lonBuf[sizeof(lonBuf) - 1] = '\0';
 
   WiFiManager wm;
+  WiFiManagerParameter p_city("city", "City", cityBuf, sizeof(cityBuf) - 1);
+  WiFiManagerParameter p_lat("lat", "Latitude", latBuf, sizeof(latBuf) - 1);
+  WiFiManagerParameter p_lon("lon", "Longitude", lonBuf, sizeof(lonBuf) - 1);
+  wm.addParameter(&p_city);
+  wm.addParameter(&p_lat);
+  wm.addParameter(&p_lon);
   wm.setConfigPortalTimeout(WIFI_CONFIG_PORTAL_TIMEOUT);
   wm.setConnectTimeout(WIFI_TIMEOUT / 1000);
-  wm.setConnectRetries(3);
+  wm.setConnectRetries(5);
+  wm.setWiFiAutoReconnect(true);
   wm.setAPCallback(onWifiConfigPortal);
-  if (wm.autoConnect("ESP32-Weather"))
+  const String apName = setupApName();
+
+#if FORCE_WIFI_CONFIG_PORTAL
+  wm.startConfigPortal(apName.c_str());
+#else
+  if (wifiSsidConfigured())
+  {
+    const wl_status_t st = connectWiFiSta(WIFI_SSID, WIFI_PASSWORD, wifiRSSI);
+    if (st == WL_CONNECTED)
+    {
+      return st;
+    }
+  }
+  wm.autoConnect(apName.c_str());
+#endif
+  saveStationLocation(p_city.getValue(), p_lat.getValue(), p_lon.getValue());
+  if (WiFi.status() == WL_CONNECTED)
   {
     wifiRSSI = WiFi.RSSI();
     Serial.println("IP: " + WiFi.localIP().toString());
@@ -149,7 +260,7 @@ wl_status_t startWiFi(int &wifiRSSI)
  */
 void killWiFi()
 {
-  WiFi.disconnect();
+  WiFi.disconnect(false, false);
   WiFi.mode(WIFI_OFF);
 } // killWiFi
 
@@ -208,7 +319,8 @@ int getOWMonecall(WiFiClientImpl &client, owm_resp_onecall_t &r)
   bool rxSuccess = false;
   DeserializationError jsonErr = {};
   String uri = "/data/" + OWM_ONECALL_VERSION
-               + "/onecall?lat=" + LAT + "&lon=" + LON + "&lang=" + OWM_LANG
+               + "/onecall?lat=" + stationLat() + "&lon=" + stationLon()
+               + "&lang=" + OWM_LANG
                + "&units=standard&exclude=minutely";
 #if !DISPLAY_ALERTS
   // exclude alerts
@@ -280,13 +392,15 @@ int getOWMairpollution(WiFiClientImpl &client, owm_resp_air_pollution_t &r)
   char startStr[22];
   sprintf(endStr, "%lld", end);
   sprintf(startStr, "%lld", start);
-  String uri = "/data/2.5/air_pollution/history?lat=" + LAT + "&lon=" + LON
+  String uri = "/data/2.5/air_pollution/history?lat=" + stationLat()
+               + "&lon=" + stationLon()
                + "&start=" + startStr + "&end=" + endStr
                + "&appid=" + OWM_APIKEY;
   // This string is printed to terminal to help with debugging. The API key is
   // censored to reduce the risk of users exposing their key.
   String sanitizedUri = OWM_ENDPOINT +
-               "/data/2.5/air_pollution/history?lat=" + LAT + "&lon=" + LON
+               "/data/2.5/air_pollution/history?lat=" + stationLat()
+               + "&lon=" + stationLon()
                + "&start=" + startStr + "&end=" + endStr
                + "&appid={API key}";
 
